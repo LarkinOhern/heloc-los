@@ -1,0 +1,798 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>EquityEngine Test Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Public+Sans:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: an inspection report. Narrow reading column; a sticky round index on wide screens; findings as a ledger. */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --ink:#16202c; --muted:#5a6676; --line:#dde2e9;
+  --accent:#1565c0; --accent-soft:#e6eefa;
+  --crit:#b3261e; --crit-soft:#fbe9e7; --high:#c2410c; --high-soft:#fdf0e6;
+  --med:#a16207; --med-soft:#fbf4dc; --low:#4b5563; --low-soft:#eef0f3;
+  --ok:#1b7f4b; --ok-soft:#e5f4ec;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --surface:#161d27; --ink:#e4e9f0; --muted:#97a3b3; --line:#29323f;
+  --accent:#6ea8ff; --accent-soft:#18263b;
+  --crit:#ff8a80; --crit-soft:#3a1c1b; --high:#ffab70; --high-soft:#38241a;
+  --med:#e8c25a; --med-soft:#33290f; --low:#aab3bf; --low-soft:#222a35;
+  --ok:#6fd49c; --ok-soft:#14301f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --surface:#161d27; --ink:#e4e9f0; --muted:#97a3b3; --line:#29323f;
+  --accent:#6ea8ff; --accent-soft:#18263b;
+  --crit:#ff8a80; --crit-soft:#3a1c1b; --high:#ffab70; --high-soft:#38241a;
+  --med:#e8c25a; --med-soft:#33290f; --low:#aab3bf; --low-soft:#222a35;
+  --ok:#6fd49c; --ok-soft:#14301f; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--body);padding-inline:16px;padding-block:0 64px}
+.wrap{max-width:1080px;margin:0 auto}
+header.top{padding-block:40px 24px;border-bottom:1px solid var(--line);display:grid;gap:14px}
+.eyebrow{font:600 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:800 clamp(30px,5vw,44px)/1.05 var(--display);margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1 span{color:var(--accent)}
+.lede{max-width:68ch;color:var(--muted);margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;font:13px/1.4 var(--mono);color:var(--muted)}
+.meta b{color:var(--ink);font-weight:600}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-block:28px}
+.score div{background:var(--surface);padding:14px 16px;display:grid;gap:2px}
+.score .n{font:700 28px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.score .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;align-items:start}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);font-size:13px;display:grid;gap:4px;padding-top:8px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:3px 0 3px 10px;border-left:2px solid var(--line)}
+nav.toc a:hover,nav.toc a:focus-visible{color:var(--accent);border-left-color:var(--accent);outline:none}
+@media (max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}nav.toc{display:none}}
+section{padding-block:28px 8px;border-bottom:1px solid var(--line)}
+section:last-child{border-bottom:0}
+h2{font:700 24px/1.2 var(--display);margin:0 0 12px;text-wrap:balance}
+h3{font:700 17px/1.3 var(--display);margin:22px 0 8px}
+p,li{max-width:72ch}
+code,.mono{font-family:var(--mono);font-size:.88em}
+code{background:var(--low-soft);padding:1px 5px;border-radius:4px}
+a{color:var(--accent)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0}
+.card h4{margin:0 0 4px;font:700 14px/1.3 var(--display)}
+.card p{margin:0;color:var(--muted);font-size:14px}
+ol.steps{padding-left:20px;display:grid;gap:6px}
+.pill{display:inline-block;font:600 11px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:4px 7px;border-radius:999px;white-space:nowrap}
+.sev-Critical{background:var(--crit-soft);color:var(--crit)}
+.sev-High{background:var(--high-soft);color:var(--high)}
+.sev-Medium{background:var(--med-soft);color:var(--med)}
+.sev-Low{background:var(--low-soft);color:var(--low)}
+.st-Open{background:var(--low-soft);color:var(--ink)}
+.st-Fixed{background:var(--ok-soft);color:var(--ok)}
+.st-Backlog{background:var(--accent-soft);color:var(--accent)}
+.st-Wontfix{background:var(--low-soft);color:var(--muted)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-block:8px 12px}
+.filters button{font:600 12px/1 var(--body);padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ledger{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:760px}
+th{font:600 11px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--bg)}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.id{font:600 13px/1.4 var(--mono);white-space:nowrap}
+td .t{font-weight:600}
+td .d{color:var(--muted);font-size:13px;margin-top:3px}
+td .loc{font:12px/1.4 var(--mono);color:var(--muted);margin-top:4px;word-break:break-word}
+.round{display:grid;gap:10px}
+.round .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.round .when{font:13px/1 var(--mono);color:var(--muted)}
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 6px 6px 0;max-width:72ch}
+.gifs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;min-width:0}
+figure img{display:block;width:100%;height:auto;background:var(--bg)}
+figcaption{padding:10px 12px;font-size:13px;color:var(--muted)}
+figcaption b{color:var(--ink);font-family:var(--mono);font-size:12px}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:600;color:var(--accent)}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;font-size:14px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+@media (prefers-reduced-motion:no-preference){figure{transition:border-color .15s}figure:hover{border-color:var(--accent)}}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">QA · Iteration log · HELOC LOS prototype</div>
+  <h1>Equity<span>Engine</span> test &amp; fix log</h1>
+  <p class="lede">Claude drove the app in a real browser as a borrower, a loan officer and an admin, recorded what broke, then fixed it, retested, and repeated. This page is the record: method, every finding, what changed each round, and the evidence.</p>
+  <div class="meta"><span>Repo <b>heloc-los</b></span><span>Branch <b id="branch">master (baseline)</b></span><span>Started <b>Oct 17, 2026</b></span><span>Last updated <b id="updated">Round 0</b></span></div>
+</header>
+
+<div class="score" id="score" aria-label="Scorecard"></div>
+
+<div class="layout">
+<nav class="toc" aria-label="Sections">
+  <a href="#approach">Approach</a>
+  <a href="#rounds">Rounds</a>
+  <a href="#findings">Findings ledger</a>
+  <a href="#evidence">Evidence (GIFs)</a>
+  <a href="#backlog">Backlog &amp; RFP questions</a>
+</nav>
+
+<main>
+<section id="approach">
+  <h2>Approach</h2>
+  <p>The goal is a better prototype and a clear trail showing how it got there. Each round runs the same loop.</p>
+  <ol class="steps">
+    <li><b>Test as users.</b> Claude drives Chrome through scripted scenarios for each role and records GIFs. It checks results against the database and the code, not only the screen.</li>
+    <li><b>Log findings.</b> Each issue gets an ID, a severity, steps to reproduce and a file/line where known.</li>
+    <li><b>Write a failing test first.</b> Logic bugs get a pytest case. Screen-flow bugs get a Streamlit <code>AppTest</code> case that runs the real page headlessly.</li>
+    <li><b>Fix,</b> one commit per finding, on a local branch. Nothing is pushed or deployed.</li>
+    <li><b>Run the whole suite,</b> then <b>retest in the browser</b>. Anything new feeds the next round.</li>
+  </ol>
+  <p><b>Stopping rule:</b> at most three fix rounds, or earlier if a full retest finds nothing above Low.</p>
+
+  <h3>Roles and scenarios</h3>
+  <div class="grid2">
+    <div class="card"><h4>S1 · Borrower applies</h4><p>Six-step wizard as “Maria Testcase”, abandon mid-way, resume by email, submit, check status and documents.</p></div>
+    <div class="card"><h4>S2 · Loan officer works the file</h4><p>Jane Smith finds the new app, claims it, moves it to underwriting, runs the engine, prices and locks, manages conditions.</p></div>
+    <div class="card"><h4>S3 · Borrower responds</h4><p>Maria sees conditions, uploads the requested document, reviews the timeline.</p></div>
+    <div class="card"><h4>S4 · Close and fund</h4><p>Jane satisfies conditions, moves to Closing, then Funded.</p></div>
+    <div class="card"><h4>S5 · Admin changes the rules</h4><p>Lower max CLTV to 65%, re-underwrite a demo file and watch the decision flip, then restore the setting.</p></div>
+    <div class="card"><h4>S6 · Adversarial</h4><p>Bad inputs, skipped consent, double submit, acting on unowned files, and borrower impersonation by email.</p></div>
+  </div>
+
+  <h3>Setup</h3>
+  <dl class="kv">
+    <dt>App</dt><dd>Streamlit, run locally on <span class="mono">localhost:8510</span> against local SQLite. The deployed Turso database was never touched.</dd>
+    <dt>Safety</dt><dd>Database backed up before testing (<span class="mono">data/heloc_los.backup-20261017-0619.db</span>). All test data is fictitious.</dd>
+    <dt>Browser</dt><dd>Claude in Chrome. Separate tabs act as separate people, because Streamlit keeps one session per tab.</dd>
+    <dt>Verification</dt><dd>SQLite queries after key actions, plus reading the code behind each failure.</dd>
+  </dl>
+</section>
+
+<section id="rounds">
+  <h2>Rounds</h2>
+  <div id="roundlist" class="round"></div>
+</section>
+
+<section id="findings">
+  <h2>Findings ledger</h2>
+  <p>One row per finding. Status and the fixing round update as the loop runs.</p>
+  <div class="filters" role="group" aria-label="Filter findings">
+    <button type="button" data-f="all" aria-pressed="true">All</button>
+    <button type="button" data-f="Open" aria-pressed="false">Open</button>
+    <button type="button" data-f="Fixed" aria-pressed="false">Fixed</button>
+    <button type="button" data-f="Backlog" aria-pressed="false">Backlog</button>
+  </div>
+  <div class="ledger"><table>
+    <thead><tr><th>ID</th><th>Finding</th><th>Severity</th><th>Area</th><th>Found</th><th>Status</th><th>Fix &amp; proof</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+</section>
+
+<section id="evidence">
+  <h2>Evidence</h2>
+  <p>Recorded in the browser during each round. Click markers and action labels are added by the recorder. Long scenarios are split because each recording holds at most 50 frames.</p>
+  <div id="gifgroups"></div>
+</section>
+
+<section id="backlog">
+  <h2>Backlog &amp; RFP questions</h2>
+  <p>Out of scope for this loop, but each one is a question to put to vendors.</p>
+  <div class="grid2" id="backloglist"></div>
+</section>
+</main>
+</div>
+</div>
+
+<script type="application/json" id="log-data">
+{
+ "ROUNDS": [
+  {
+   "n": 0,
+   "title": "Baseline exploratory test",
+   "when": "Oct 17, 2026",
+   "summary": "Ran S1–S6 by hand in Chrome. The full lifecycle works and the underwriting and pricing math checks out by hand. 22 findings logged, including one high-severity workflow break and one high-severity privacy leak.",
+   "notes": [
+    "Underwriting: LTV 55.56%, CLTV 72.22%, DTI 25.59% for Maria all verified by hand ($250K/$450K; $325K/$450K; ($1,900 + $531.25)/$9,500).",
+    "Pricing: 8.50 prime + 0 margin − 0.25 FICO + 0.25 LTV + 0.25 amount − 0.25 autopay = 8.500%; interest-only payment $531.25 ✓.",
+    "Admin rule change took effect immediately: Tony (FICO 800, DTI 14%) denied at 66.67% CLTV under a 65% cap, with the correct max-amount hint of $180,000.",
+    "Tooling notes: background tabs pause rendering, so screenshots there time out; the 50-frame GIF cap truncates long clips."
+   ]
+  },
+  {
+   "n": 1,
+   "title": "Workflow, privacy and wizard fixes",
+   "when": "Oct 17, 2026",
+   "tests": "25 / 25 tests pass",
+   "branch": "qa-loop (local only)",
+   "summary": "Built a test harness first: 25 automated tests that run the real app against a throwaway database. Each test reproduced a finding before its fix. Fixed 11 findings in 7 commits, then retested in Chrome. The retest confirmed the fixes and found one new issue (N-01) plus two from reading the code (F-08, F-09).",
+   "notes": [
+    "Test harness: pytest for the engines and rules, plus Streamlit AppTest, which runs src/app.py headlessly and clicks the same widgets a person would. 19 of the first 25 tests failed on the original code, as intended.",
+    "F-01 root cause: the server switched pages correctly, but the browser's copy of the nav radio was never told, so it sent “Pipeline” back with the next click. AppTest can't see browser state, so the test checks the instruction sent to the browser (set_value). That test fails on the old code and passes on the new.",
+    "F-05 first attempt used clear_on_submit, which only clears in the browser and would also wipe input after a validation error. It was replaced with versioned form keys that work on the server.",
+    "Browser retest (new borrower Nina, officer Bob): resume landed on the right step, add-forms cleared, a second empty click showed an error with no duplicate, the confirmation survived a second Submit, timestamps matched the system clock (07:50 CT vs 07:52 CDT), the pipeline drill-in held, Closing with open conditions was blocked, and a lock taken this morning showed 60 days.",
+    "New in retest: the amount tier label lost its dollar signs. Two “$” in one line make Streamlit render LaTeX math. Logged as N-01; it also affects older text such as DTI denial reasons.",
+    "Retest friction: Chrome stops painting when its window is hidden, so some checks used page-text and DOM reads instead of screenshots.",
+    "Commits: c7ddaf7 harness · 42c8499 F-01 · ab189aa F-02/F-03 · d6032e5 F-04 · 8442f23 C-01 · a38297b C-03/F-08 · 2fcd90a F-05/F-06/O-01/O-05"
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Controls, conditions and attribution",
+   "when": "Oct 17, 2026",
+   "tests": "42 / 42 tests pass",
+   "branch": "qa-loop (local only)",
+   "summary": "Wrote 17 new tests (15 failed on the Round 1 code), then fixed 12 findings across 8 commits, adding database columns through a startup migration that is safe to re-run. A full browser regression took a fresh file from unassigned to Funded and exercised every new control. It turned up four new issues for Round 3 (N-03 to N-06).",
+   "notes": [
+    "Ownership: Jane saw Bob's file as read-only (no action buttons, a note naming the owner). On Nina's unassigned file she had to click Assign to Me before any status control appeared. Admins can reassign.",
+    "Underwriting: Nina was approved by the rules engine and shown as “Rules engine (run by jsmith)”. CLTV 69.2%, DTI 28.7%, FICO 772 match the hand math. Pricing came to 8.000% and $400.00/mo, with labels that keep their dollar signs.",
+    "Conditions: Jane requested the insurance declaration, Nina's Documents page marked it “Requested by your loan officer”, Nina uploaded it, and Jane's conditions page showed “Document received: nina_insurance_dec.pdf”.",
+    "Waiver: an empty reason was refused; a real reason was stored in conditions.resolution_note and in the audit log.",
+    "Closing was refused while the insurance condition was open. After Satisfy the file went to Closing, then Funded.",
+    "Admin: saving showed “Underwriting thresholds saved.” and logged “UW thresholds: Max DTI: 43% → 45%”. The setting was then restored and logged as 45% → 43%.",
+    "Wizard: Save & Continue scrolled from 847px back to the top, and the credit score field starts blank with a 300–850 hint.",
+    "New in retest: N-03 (an Approved file's outstanding items are hidden from the borrower), N-04 (raw ISO date in the rate-lock line), N-05 (State silently defaults to AL), N-06 (read-only users get “do X first” hints they can't act on).",
+    "Commits: 803877b tests · 3a2ccba migrations · 312d946 helpers · 36be842 review page · 243ccc3 engine wording · 28876f7 conditions page · 21f5bd4 borrower pages · 7871a6a admin"
+   ]
+  },
+  {
+   "n": 3,
+   "title": "Final fixes and full regression",
+   "when": "Oct 17, 2026",
+   "tests": "46 / 46 tests pass",
+   "branch": "qa-loop · 20 commits (local only)",
+   "summary": "Fixed the four issues from the Round 2 regression, each with a test that failed first. Then ran a full lifecycle in Chrome with a brand-new borrower and no seeded shortcuts. It found nothing new at any severity, so the stopping rule was met and the loop ended. All in-scope findings are fixed.",
+   "notes": [
+    "Final regression (borrower Priya, officer Jane): Save & Continue without a State was refused and kept the other inputs. Wizard → submit → claim → In Review → engine result Approve with conditions (LTV 63.33%, CLTV 80.00%, DTI 27.57%, all as predicted) with two internal review items.",
+    "Priya's Status page listed only the requested mortgage statement, never the internal items. She uploaded it, and Jane saw “Document received”.",
+    "Closing was refused while any of the three items was open. Jane marked the two review items reviewed, satisfied the document condition, then moved the file to Closing and Funded. The server log showed no errors.",
+    "Totals for the loop: 30 findings logged; 27 fixed, 2 moved to the backlog by decision, 1 left as is (local data). 46 automated tests, 20 commits, 26 files changed (+1,407 / −197).",
+    "To review the work: git log master..qa-loop in heloc-los, then python -m pytest tests -q. Nothing has been pushed or deployed. Merging and deploying is up to you.",
+    "Commits this round: e022f3a tests · 6d63d7a N-03/N-04 · 3ceee12 N-05 · 7e7b497 N-06 · bd69989 README"
+   ]
+  }
+ ],
+ "FINDINGS": [
+  {
+   "id": "F-01",
+   "t": "Opening a file from the pipeline drops the officer's next action",
+   "d": "Clicking Review opens the file, but the next interaction (e.g. picking a status) bounces to Pipeline and nothing saves. The sidebar radio gets a one-time index, and when the index changes back Streamlit rebuilds the widget at its default.",
+   "loc": "src/app.py:153-157",
+   "sev": "High",
+   "area": "Loan officer",
+   "found": 0,
+   "status": "Fixed",
+   "fix": "Nav radio set via its session-state key (42c8499). Test checks the browser is told to switch; verified in Chrome.",
+   "fixedIn": 1
+  },
+  {
+   "id": "C-01",
+   "t": "Borrower timeline shows the internal audit log",
+   "d": "Maria sees “Assigned to jsmith”, raw engine decisions, and the text of an internal condition that was waived.",
+   "loc": "src/pages/borrower_status.py",
+   "sev": "High",
+   "area": "Privacy",
+   "found": 0,
+   "status": "Fixed",
+   "fix": "New borrower_timeline() whitelists and rewords events (8442f23). 3 tests; Chrome timeline shows plain-language items only.",
+   "fixedIn": 1
+  },
+  {
+   "id": "C-03",
+   "t": "Files can move to Closing with conditions still open",
+   "d": "The status change only checks the transition map. Nothing checks for open prior-to-closing conditions.",
+   "loc": "src/pages/employee_review.py:137",
+   "sev": "High",
+   "area": "Workflow",
+   "found": 0,
+   "status": "Fixed",
+   "fix": "blocking_conditions() checked before any status change (a38297b). 5 tests; Chrome blocked George with both conditions listed.",
+   "fixedIn": 1
+  },
+  {
+   "id": "F-02",
+   "t": "Timestamps are an hour early during daylight saving time",
+   "d": "Central time is hard-coded as UTC−6. An event at 6:31 AM CDT shows as 05:31 AM CT.",
+   "loc": "src/utils/formatters.py:7",
+   "sev": "Medium",
+   "area": "All roles",
+   "found": 0,
+   "status": "Fixed",
+   "fix": "zoneinfo America/Chicago + tzdata (ab189aa). 3 tests incl. midnight rollover; Chrome showed 07:50 CT at 07:52 CDT.",
+   "fixedIn": 1
+  },
+  {
+   "id": "F-05",
+   "t": "Add-income form keeps its values after saving",
+   "d": "After “Add Income” the form still holds the same employer and amount, so a second click silently doubles income. Assets and debts behave the same way.",
+   "loc": "src/pages/borrower_apply.py",
+   "sev": "Medium",
+   "area": "Borrower",
+   "found": 0,
+   "status": "Fixed",
+   "fix": "Versioned add-form keys + error on incomplete entry (2fcd90a). Test adds, checks empty, clicks again: still one row. Verified in Chrome for income, assets, debts.",
+   "fixedIn": 1
+  },
+  {
+   "id": "F-06",
+   "t": "Resuming a draft restarts at step 1",
+   "d": "Data is restored, but the borrower lands on Property and the step bar isn't clickable. They need five Save & Continue clicks to reach Review.",
+   "loc": "src/pages/borrower_apply.py",
+   "sev": "Medium",
+   "area": "Borrower",
+   "found": 0,
+   "status": "Fixed",
+   "fix": "Resume opens first unfinished step; finished steps are clickable (2fcd90a). 2 tests; Chrome resumed Nina at Co-Borrower.",
+   "fixedIn": 1
+  },
+  {
+   "id": "C-02",
+   "t": "Officers can act on files they don't own",
+   "d": "Jane moved an unassigned file to In Review. Any officer can change any file's status, run underwriting, or manage conditions.",
+   "loc": "src/pages/employee_review.py",
+   "sev": "Medium",
+   "area": "Controls",
+   "found": 0,
+   "status": "Fixed",
+   "fix": "permissions.can_work() gates status, underwriting, pricing, lock and conditions; admins can reassign (36be842, 28876f7). 4 tests; verified in Chrome as Jane on Bob's file and on an unassigned file.",
+   "fixedIn": 2
+  },
+  {
+   "id": "C-04",
+   "t": "Conditions can be waived with one click and no reason",
+   "d": "No justification is captured and no approval is required; the audit trail says only “Condition waived”.",
+   "loc": "src/pages/employee_conditions.py",
+   "sev": "Medium",
+   "area": "Controls",
+   "found": 0,
+   "status": "Fixed",
+   "fix": "Waive opens a reason box (15+ chars); the reason is stored and audited (28876f7). Test + Chrome.",
+   "fixedIn": 2
+  },
+  {
+   "id": "C-05",
+   "t": "Engine conditions are written for staff, not borrowers",
+   "d": "“Review required: Combined LTV of 72.2% is above 70%. Higher pricing tier may apply.” goes on the borrower's list, but it's an internal note the borrower can't act on.",
+   "loc": "src/engines/underwriting.py",
+   "sev": "Medium",
+   "area": "Borrower",
+   "found": 0,
+   "status": "Fixed",
+   "fix": "Engine warnings become INTERNAL_REVIEW items worded “Underwriter review: …”, cleared with Mark reviewed, never shown to borrowers (243ccc3, 28876f7). 2 tests.",
+   "fixedIn": 2
+  },
+  {
+   "id": "C-06",
+   "t": "Uploads aren't linked to conditions",
+   "d": "Maria uploaded the insurance declaration the condition asked for. Jane's conditions screen gave no sign that it arrived.",
+   "loc": "src/pages/employee_conditions.py",
+   "sev": "Medium",
+   "area": "Workflow",
+   "found": 0,
+   "status": "Fixed",
+   "fix": "Conditions can name a document; the borrower sees “Requested”; the officer sees “Document received” with the file and time; uploads are audited (28876f7, 21f5bd4). 2 tests; full loop verified in Chrome.",
+   "fixedIn": 2
+  },
+  {
+   "id": "F-03",
+   "t": "60-day rate lock shows 59 days remaining on day one",
+   "d": "Countdown truncates to whole days from a timestamp, so a lock taken today reads 59.",
+   "loc": "src/pages/employee_review.py",
+   "sev": "Low",
+   "area": "Pricing",
+   "found": 0,
+   "status": "Fixed",
+   "fix": "days_remaining() rounds partial days up (ab189aa). 2 tests; Chrome showed 60 days.",
+   "fixedIn": 1
+  },
+  {
+   "id": "F-04",
+   "t": "Pricing tier label renders as “= $0”",
+   "d": "The label “>= $0” starts with “>”, which Streamlit markdown turns into a blockquote. The math is correct; “Under $100,000” would read better.",
+   "loc": "src/engines/pricing.py:81",
+   "sev": "Low",
+   "area": "Pricing",
+   "found": 0,
+   "status": "Fixed",
+   "fix": "Range labels such as “Under $100,000” (d6032e5). 3 tests. Retest exposed N-01 in how they render.",
+   "fixedIn": 1
+  },
+  {
+   "id": "F-07",
+   "t": "Config change log records only the new values",
+   "d": "“UW thresholds updated: …CLTV<=65%…” with no before values, so a reviewer can't tell what changed.",
+   "loc": "src/pages/admin_config.py",
+   "sev": "Low",
+   "area": "Admin",
+   "found": 0,
+   "status": "Fixed",
+   "fix": "describe_changes() logs only what changed, as old → new (7871a6a). 3 tests; Chrome logged “Max DTI: 43% → 45%”.",
+   "fixedIn": 2
+  },
+  {
+   "id": "C-07",
+   "t": "Engine decisions are credited to the officer",
+   "d": "The decision shows “Decided by: jsmith” even though the rules engine made it.",
+   "loc": "src/pages/employee_review.py",
+   "sev": "Low",
+   "area": "Controls",
+   "found": 0,
+   "status": "Fixed",
+   "fix": "Stored as UW_ENGINE:<runner>, shown as “Rules engine (run by …)” (36be842). Test + Chrome.",
+   "fixedIn": 2
+  },
+  {
+   "id": "O-01",
+   "t": "Second Submit click lands on a blank start page",
+   "d": "No duplicate is created (verified in the database), but the borrower loses the confirmation and sees “Start a new application”.",
+   "loc": "src/pages/borrower_apply.py",
+   "sev": "Low",
+   "area": "Borrower",
+   "found": 0,
+   "status": "Fixed",
+   "fix": "Confirmation kept in session until the borrower starts another (2fcd90a). Test + Chrome.",
+   "fixedIn": 1
+  },
+  {
+   "id": "O-02",
+   "t": "Step changes don't scroll to the top",
+   "d": "After Save & Continue the next step opens part-way down the page, below its heading.",
+   "loc": "src/pages/borrower_apply.py",
+   "sev": "Low",
+   "area": "Borrower",
+   "found": 0,
+   "status": "Fixed",
+   "fix": "Each step change scrolls the main pane to the top (21f5bd4). Browser-only; measured 847px → 0.",
+   "fixedIn": 2
+  },
+  {
+   "id": "O-03",
+   "t": "Credit score defaults to 300",
+   "d": "An untouched field submits the lowest possible score. Starting blank, or at a typical value with a prompt to confirm, avoids accidental declines.",
+   "loc": "src/pages/borrower_apply.py",
+   "sev": "Low",
+   "area": "Borrower",
+   "found": 0,
+   "status": "Fixed",
+   "fix": "Credit score starts blank and is required (21f5bd4). Test + Chrome.",
+   "fixedIn": 2
+  },
+  {
+   "id": "O-04",
+   "t": "Mortgage balance asked twice and never reconciled",
+   "d": "Entered on the Property step and again as a Mortgage debt; the two values can disagree.",
+   "loc": "src/pages/borrower_apply.py",
+   "sev": "Low",
+   "area": "Borrower",
+   "found": 0,
+   "status": "Fixed",
+   "fix": "Review step warns when the mortgage debt and the Property-step balance differ by more than 2% or $1,000 (21f5bd4). Test.",
+   "fixedIn": 2
+  },
+  {
+   "id": "O-05",
+   "t": "“Us Citizen” capitalization",
+   "d": "Enum label title-cased from US_CITIZEN.",
+   "loc": "src/pages/borrower_apply.py",
+   "sev": "Low",
+   "area": "Borrower",
+   "found": 0,
+   "status": "Fixed",
+   "fix": "Explicit labels such as “U.S. citizen” (2fcd90a).",
+   "fixedIn": 1
+  },
+  {
+   "id": "O-06",
+   "t": "Local database still holds the old February seed",
+   "d": "Pipeline shows both HELOC-2026-00000x (Feb) and DEMO-2026-00000x copies of the same five borrowers. Local data only; the seed code itself is idempotent.",
+   "loc": "data/heloc_los.db",
+   "sev": "Low",
+   "area": "Data",
+   "found": 0,
+   "status": "Wontfix",
+   "fix": "Local data only, and the seed code is already idempotent. Left as is rather than deleting rows from your database."
+  },
+  {
+   "id": "B-01",
+   "t": "No borrower authentication",
+   "d": "Typing homer@example.com shows Homer's full funded loan. Known prototype limit, now demonstrated.",
+   "loc": "src/auth.py",
+   "sev": "High",
+   "area": "Security",
+   "found": 0,
+   "status": "Backlog",
+   "fix": "Out of scope by decision. RFP question."
+  },
+  {
+   "id": "B-02",
+   "t": "No counteroffer path",
+   "d": "Tony was denied though the engine computed the $180,000 he'd qualify for. Denied is terminal.",
+   "loc": "src/engines/underwriting.py",
+   "sev": "Medium",
+   "area": "Workflow",
+   "found": 0,
+   "status": "Backlog",
+   "fix": "Out of scope by decision. RFP question."
+  },
+  {
+   "id": "F-08",
+   "t": "Admin's Rate Lock Duration setting is ignored",
+   "d": "Rate locks used the config.py constant RATE_LOCK_DAYS, so changing the setting in Admin had no effect. Found by reading the code.",
+   "loc": "src/pages/employee_review.py:573",
+   "sev": "Medium",
+   "area": "Pricing",
+   "found": 1,
+   "status": "Fixed",
+   "fixedIn": 1,
+   "fix": "Reads get_setting(\"rate_lock_days\") (a38297b). Test sets 30 days and checks the expiry."
+  },
+  {
+   "id": "F-09",
+   "t": "Pricing tier labels are guessed from adjustment values",
+   "d": "The breakdown matches stored adjustments back to tiers. If two tiers share an adjustment, or tiers change after pricing, the label is wrong.",
+   "loc": "src/pages/employee_review.py:416",
+   "sev": "Low",
+   "area": "Pricing",
+   "found": 1,
+   "status": "Fixed",
+   "fix": "Tier labels saved on the pricing row at pricing time; older rows fall back to matching (36be842). Test + database check.",
+   "fixedIn": 2
+  },
+  {
+   "id": "N-01",
+   "t": "Dollar amounts turn into math formatting",
+   "d": "Streamlit reads text between two “$” signs as LaTeX. The new tier label showed “100,000 to 249,999”, and DTI denial reasons (“Monthly debts: $X … income: $Y”) are garbled the same way.",
+   "loc": "st.write of dynamic text (several pages)",
+   "sev": "Medium",
+   "area": "All roles",
+   "found": 1,
+   "status": "Fixed",
+   "fix": "md_escape() applied to engine reasons, conditions, tier labels and borrower text (36be842, 21f5bd4). 2 tests; Chrome shows “Under $100,000”.",
+   "fixedIn": 2
+  },
+  {
+   "id": "N-02",
+   "t": "Admin saves never show a confirmation",
+   "d": "Each save called st.success() and then st.rerun() at once, so the message was wiped before it appeared. Explains the missing confirmation noted in Round 0.",
+   "loc": "src/pages/admin_config.py",
+   "sev": "Low",
+   "area": "Admin",
+   "found": 2,
+   "status": "Fixed",
+   "fixedIn": 2,
+   "fix": "Flash message stored in session and shown after the rerun; “No changes to save.” when nothing moved (7871a6a). Test + Chrome."
+  },
+  {
+   "id": "N-03",
+   "t": "Outstanding items hidden from borrowers on Approved files",
+   "d": "Jane added a condition to Nina's clean-approved file. Nina's Status page listed nothing, because outstanding items only showed for “Approved with conditions” or “Closing”.",
+   "loc": "src/pages/borrower_status.py",
+   "sev": "Medium",
+   "area": "Borrower",
+   "found": 2,
+   "status": "Fixed",
+   "fix": "Outstanding items show on any active file (borrower_status.py). Test; Chrome showed Priya's request, with internal items hidden.",
+   "fixedIn": 3
+  },
+  {
+   "id": "N-04",
+   "t": "Rate-lock line shows a raw ISO date",
+   "d": "Timeline reads “locked until 2026-12-16” instead of “Dec 16, 2026”.",
+   "loc": "src/utils/timeline.py",
+   "sev": "Low",
+   "area": "Borrower",
+   "found": 2,
+   "status": "Fixed",
+   "fix": "Lock expiry shown as “Dec 16, 2026” (timeline.py). Test.",
+   "fixedIn": 3
+  },
+  {
+   "id": "N-05",
+   "t": "State silently defaults to AL",
+   "d": "A borrower who skips the State dropdown saves “AL”; an El Paso address was stored as Alabama.",
+   "loc": "src/pages/borrower_apply.py",
+   "sev": "Low",
+   "area": "Borrower",
+   "found": 2,
+   "status": "Fixed",
+   "fix": "State starts blank and is required (borrower_apply.py). Test; Chrome showed “State is required.” and kept the other inputs.",
+   "fixedIn": 3
+  },
+  {
+   "id": "N-06",
+   "t": "Read-only users see hints they can't act on",
+   "d": "On a file they don't own, officers still see “Move the application to In Review…” and “Run underwriting first…”.",
+   "loc": "src/pages/employee_review.py",
+   "sev": "Low",
+   "area": "Loan officer",
+   "found": 2,
+   "status": "Fixed",
+   "fix": "Hints shown only to people who can act (employee_review.py). Test.",
+   "fixedIn": 3
+  }
+ ],
+ "GIFS": [
+  {
+   "round": 0,
+   "items": [
+    [
+     "01a_borrower_apply_property_and_borrower.gif",
+     "S1 · Property and borrower steps"
+    ],
+    [
+     "01b_borrower_apply_income_assets_review.gif",
+     "S1 · Income, assets, debts, review"
+    ],
+    [
+     "01c_borrower_resume_submit_status_docs.gif",
+     "S1 · Resume, consent check, submit, status, upload"
+    ],
+    [
+     "02a_loan_officer_pipeline_status_underwriting.gif",
+     "S2 · Pipeline, F-01 bounce, status, underwriting"
+    ],
+    [
+     "02b_loan_officer_pricing_lock_conditions.gif",
+     "S2 · Pricing, rate lock, add and waive conditions"
+    ],
+    [
+     "03_borrower_sees_conditions_uploads_doc.gif",
+     "S3 · Borrower uploads the requested document"
+    ],
+    [
+     "04_loan_officer_satisfy_closing_funded.gif",
+     "S4 · Satisfy, Closing, Funded"
+    ],
+    [
+     "05_admin_tightens_cltv_tony_denied.gif",
+     "S5 · Admin lowers CLTV; Tony denied; restored"
+    ],
+    [
+     "06_borrower_impersonation_no_auth.gif",
+     "S6 · Any email opens that borrower's file"
+    ]
+   ]
+  },
+  {
+   "round": 1,
+   "items": [
+    [
+     "r1_01_borrower_resume_forms_submit.gif",
+     "Retest · Nina resumes at the right step, forms clear, confirmation persists"
+    ],
+    [
+     "r1_02_officer_drillin_closing_guard.gif",
+     "Retest · Bob drills in from the pipeline and stays; Closing blocked by open conditions"
+    ]
+   ]
+  },
+  {
+   "round": 2,
+   "items": [
+    [
+     "r2_01_officer_ownership_conditions_docs_funded.gif",
+     "Regression · ownership, engine decision, pricing, document-linked condition, waiver, Closing guard, Funded"
+    ],
+    [
+     "r2_02_admin_save_confirmation.gif",
+     "Retest · Admin save confirmation and before → after log"
+    ],
+    [
+     "r2_03_borrower_scroll_top_blank_score.gif",
+     "Retest · new application scrolls to top; credit score starts blank"
+    ]
+   ]
+  },
+  {
+   "round": 3,
+   "items": [
+    [
+     "r3_01_final_borrower_full_application.gif",
+     "Final · new borrower completes the wizard (State required) and submits"
+    ],
+    [
+     "r3_02_final_officer_uw_conditions_borrower_view.gif",
+     "Final · claim, underwrite, request a document; borrower sees only her item"
+    ],
+    [
+     "r3_03_final_closing_guard_review_items_funded.gif",
+     "Final · Closing blocked, items cleared, Closing → Funded"
+    ]
+   ]
+  }
+ ],
+ "BACKLOG": [
+  [
+   "Borrower identity",
+   "How is borrower identity verified before showing loan data? SSO for staff, MFA or magic links for borrowers?"
+  ],
+  [
+   "Separation of duties",
+   "Can the system stop an officer from approving their own file? Is there a distinct underwriter role?"
+  ],
+  [
+   "Counteroffers",
+   "When a request exceeds limits, can the system offer the amount the borrower does qualify for?"
+  ],
+  [
+   "Borrower-facing timeline",
+   "Is the borrower view configurable separately from the internal audit trail?"
+  ],
+  [
+   "Waivers and overrides",
+   "What permissions, reason codes and second approvals govern waivers and decision overrides?"
+  ],
+  [
+   "Conditions ↔ documents",
+   "Can a document upload satisfy a condition, or at least alert the officer?"
+  ],
+  [
+   "Config audit",
+   "Does the change log keep before and after values, and who approved the change?"
+  ],
+  [
+   "Ownership",
+   "Is assignment enforced on every action, with a supervisor override?"
+  ],
+  [
+   "Underwriter role",
+   "Add a role separate from loan officers so the person who works a file can't also clear its review items (separation of duties)."
+  ],
+  [
+   "Merge and deploy",
+   "The qa-loop branch is local. Merging to main redeploys Streamlit Cloud, and the startup migration adds the new columns to Turso."
+  ]
+ ]
+}
+</script>
+<script>
+const {ROUNDS, FINDINGS, GIFS, BACKLOG} = JSON.parse(document.getElementById("log-data").textContent);
+
+const sevOrder={Critical:0,High:1,Medium:2,Low:3};
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+function renderScore(){
+  const inScope=FINDINGS.filter(f=>f.status!=="Backlog");
+  const fixed=inScope.filter(f=>f.status==="Fixed").length;
+  const openHigh=inScope.filter(f=>f.status==="Open"&&sevOrder[f.sev]<=1).length;
+  const last=ROUNDS[ROUNDS.length-1];
+  const cells=[[FINDINGS.length,"Findings logged"],[fixed+" / "+inScope.length,"In-scope fixed"],[openHigh,"Open high severity"],[last.tests||"—","Automated tests"],[last.n,"Current round"]];
+  document.getElementById("score").innerHTML=cells.map(c=>`<div><span class="n">${esc(c[0])}</span><span class="l">${esc(c[1])}</span></div>`).join("");
+  document.getElementById("updated").textContent="Round "+last.n;
+  if(last.branch)document.getElementById("branch").textContent=last.branch;
+}
+function renderRounds(){
+  document.getElementById("roundlist").innerHTML=ROUNDS.map(r=>`
+   <article class="card" id="round-${r.n}">
+     <div class="head"><h3 style="margin:0">Round ${r.n} · ${esc(r.title)}</h3><span class="when">${esc(r.when)}</span>${r.tests?`<span class="pill st-Fixed">${esc(r.tests)}</span>`:""}</div>
+     <p style="margin:8px 0 0">${esc(r.summary)}</p>
+     ${r.notes&&r.notes.length?`<details${r.n===ROUNDS[ROUNDS.length-1].n?" open":""}><summary>Details</summary><ul>${r.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></details>`:""}
+   </article>`).join("");
+}
+function renderRows(filter){
+  const rows=FINDINGS.slice().sort((a,b)=>(a.status==="Backlog")-(b.status==="Backlog")||sevOrder[a.sev]-sevOrder[b.sev]||a.id.localeCompare(b.id))
+   .filter(f=>filter==="all"||f.status===filter);
+  document.getElementById("rows").innerHTML=rows.map(f=>`
+   <tr><td class="id">${f.id}</td>
+   <td><div class="t">${esc(f.t)}</div><div class="d">${esc(f.d)}</div><div class="loc">${esc(f.loc)}</div></td>
+   <td><span class="pill sev-${f.sev}">${f.sev}</span></td>
+   <td>${esc(f.area)}</td><td class="mono">R${f.found}</td>
+   <td><span class="pill st-${f.status}">${f.status}${f.fixedIn!=null?" · R"+f.fixedIn:""}</span></td>
+   <td class="d">${esc(f.fix||"—")}</td></tr>`).join("")||`<tr><td colspan="7" class="d">No findings with this status yet.</td></tr>`;
+}
+function renderGifs(){
+  document.getElementById("gifgroups").innerHTML=GIFS.slice().reverse().map(g=>`
+   <h3>Round ${g.round}</h3><div class="gifs">${g.items.map(([f,c])=>`
+    <figure><img src="gifs/r${g.round}/${f}" alt="${esc(c)}" loading="lazy"><figcaption><b>${esc(f)}</b><br>${esc(c)}</figcaption></figure>`).join("")}</div>`).join("");
+}
+function renderBacklog(){
+  document.getElementById("backloglist").innerHTML=BACKLOG.map(([h,p])=>`<div class="card"><h4>${esc(h)}</h4><p>${esc(p)}</p></div>`).join("");
+}
+document.querySelectorAll(".filters button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".filters button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  renderRows(b.dataset.f);
+}));
+renderScore();renderRounds();renderRows("all");renderGifs();renderBacklog();
+</script>
+
+</body></html>
